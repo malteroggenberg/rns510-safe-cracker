@@ -1,16 +1,28 @@
-# Externes Tool (fremdes Binary, nicht hier verteilen)
+# --- YouTube video: raw footage, edits and renders stay OUT of the repo ---
+yt-Video/
+*.mp4
+*.mov
+*.MOV
+*.avi
+*.mkv
+*.m4v
+*.wav
+*.aac
+*.mp3
+
+# Third-party tool (foreign binary, not redistributed here)
 *.exe
 
-# Rohe/unbenutzte Attachment-Dumps
-bilder/*-image.*
+# Raw / unused attachment dumps
+images/*-image.*
 
-# OS / Editor
+# OS / editor
 .DS_Store
 Thumbs.db
 *.swp
 .vscode/
 
-# Arduino Build-Artefakte
+# Arduino build artifacts
 build/
 *.hex
 *.elf
