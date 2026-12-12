@@ -1,0 +1,16 @@
+# Externes Tool (fremdes Binary, nicht hier verteilen)
+*.exe
+
+# Rohe/unbenutzte Attachment-Dumps
+bilder/*-image.*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+
+# Arduino Build-Artefakte
+build/
+*.hex
+*.elf
