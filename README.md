@@ -1,67 +1,72 @@
-# RNS 510 Radio-Code auslesen — komplette Doku
+# VW RNS 510 — Reading the SAFE code (full write-up)
 
-Wie ich den SAFE-Code eines **VW RNS 510** (`1T0 035 680 B`, HW H02, SW 0800) ohne
-Händler ausgelesen habe — mit einem selbstgebauten USB-auf-RS232-Zugang über einen
-Arduino, einem Transistor-Pegelwandler und einem eigenen Brute-Forcer über die
-VxWorks-Shell des Radios.
+How I read the **SAFE code** of a **VW RNS 510** (`1T0 035 680 B`, HW H02, SW 0800)
+without a dealer — using a home-made USB-to-RS232 bridge built from an Arduino, a
+transistor level shifter, and my own brute-forcer running against the radio's VxWorks
+shell.
 
-> **Ergebnis: Code `1132`** ✅ (12.12.2026, ~04:23 Uhr, nach einer langen Nacht)
+> **Result: code `1132`** ✅ (2026-12-12, ~04:23, after a long night)
 
-![Radio-Label](bilder/01-radio-label-und-pinout.jpg)
+![Radio label](images/01-radio-label-and-pinout.jpg)
 
-## Ausgangslage
+## Starting point
 
-- Das RNS 510 war zu lange stromlos → verlangt den SAFE-Code.
-- Ein fertiger USB-auf-RS232-Adapter war nicht da → Idee: Arduino als Brücke.
-- Ein Tool (`RNS510_code_finder.exe`) kann den Code auslesen, braucht aber eine
-  echte serielle (RS232/COM) Verbindung.
+- The RNS 510 had been without power for too long → it now demands the SAFE code.
+- No ready-made USB-to-RS232 adapter on hand → idea: use an Arduino as the bridge.
+- A tool (`RNS510_code_finder`) can read the code, but it needs a real serial
+  (RS232/COM) connection.
 
-## Die kurze Zusammenfassung (was am Ende funktioniert hat)
+## The short version (what worked in the end)
 
-1. **Serielle Schnittstelle** am Radio: der 26-polige AV-Stecker (nicht der Quadlock).
-   - **Pin 2 = Radio-TX**, **Pin 1 = Radio-RX**, **Pin 14 = GND**.
-   - **115200 Baud**, echtes RS232 (Ruhepegel ~ −3,9 V).
-2. **Pegelwandler**: zwei NPN-Transistoren (2N2222) als invertierende Stufen zwischen
-   dem 5-V-Arduino und dem RS232-Radio (Details in [01-hardware.md](01-hardware.md)).
-3. **Arduino**: **Elegoo Mega 2560** (CH340-Chip = stabiler COM-Port, eigene
-   Hardware-UART `Serial1`). **Nicht** der Uno R4 Minima oder Nano 33 BLE — deren
-   nativer USB fror das Tool ein.
-4. **Protokoll**: Das Radio läuft intern **VxWorks** mit einer Shell (`->`). Pro Code
-   wird `TpPvVerifyPin(XXXX)` geschickt, die Antwort enthält `Hash invalid` / `Hash valid`.
-5. **Brute-Force** am Ende nicht über das Tool, sondern mit einem **eigenen
-   Arduino-Sketch** ([sketch/rns510_bruteforce.ino](sketch/rns510_bruteforce.ino)),
-   der die Codes durchprobiert, Spam filtert und den Fund + übersprungene Codes im
-   EEPROM speichert.
+1. **Serial interface** on the radio: the 26-pin AV connector (not the Quadlock).
+   - **Pin 2 = radio TX**, **Pin 1 = radio RX**, **Pin 14 = GND**.
+   - **115200 baud**, true RS232 (idle level ~ −3.9 V).
+2. **Level shifter**: two NPN transistors (2N2222) as inverting stages between the
+   5 V Arduino and the RS232 radio (details in [01-hardware.md](01-hardware.md)).
+3. **Arduino**: **Elegoo Mega 2560** (CH340 chip = stable COM port, dedicated
+   hardware UART `Serial1`). **Not** the Uno R4 Minima or Nano 33 BLE — their native
+   USB froze the tool.
+4. **Protocol**: the radio runs **VxWorks** internally with a shell (`->`). For each
+   code it sends `TpPvVerifyPin(XXXX)`; the reply contains `Hash invalid` / `Hash valid`.
+5. **Brute force** in the end not via the tool, but with my own **Arduino sketch**
+   ([sketch/rns510_bruteforce.ino](sketch/rns510_bruteforce.ino)) that walks the codes,
+   filters the debug spam, and stores the hit + skipped codes in EEPROM.
 
-## Inhalt dieser Doku
+## Contents
 
-| Datei | Inhalt |
+| File | What's in it |
 |---|---|
-| [01-hardware.md](01-hardware.md) | Schaltung, Bauteile, finale Verdrahtung |
-| [02-protokoll.md](02-protokoll.md) | Pinbelegung, Baudrate, VxWorks-Befehle |
-| [03-fehler-und-lektionen.md](03-fehler-und-lektionen.md) | Alle Fehler, Sackgassen und Lektionen |
-| [04-ablauf.md](04-ablauf.md) | Der Weg chronologisch — was lief, was nicht |
-| [sketch/rns510_bridge.ino](sketch/rns510_bridge.ino) | Transparente Brücke zum manuellen Testen im Serial Monitor |
-| [sketch/rns510_bruteforce.ino](sketch/rns510_bruteforce.ino) | Der finale, funktionierende Brute-Force-Sketch |
-| [bilder/](bilder/) | Alle Fotos & Screenshots |
+| [01-hardware.md](01-hardware.md) | Circuit, components, final wiring |
+| [02-protocol.md](02-protocol.md) | Pinout, baud rate, VxWorks commands |
+| [03-mistakes-and-lessons.md](03-mistakes-and-lessons.md) | Every mistake, dead end and lesson |
+| [04-timeline.md](04-timeline.md) | The journey in order — what worked, what didn't |
+| [sketch/rns510_bridge.ino](sketch/rns510_bridge.ino) | Transparent bridge for manual testing in the Serial Monitor |
+| [sketch/rns510_bruteforce.ino](sketch/rns510_bruteforce.ino) | The final, working brute-force sketch |
+| [images/](images/) | All photos & screenshots |
 
-## Das externe Tool
+## The code-finder tool
 
-Das `RNS510_code_finder`-Tool (ein fremdes, von mir **nicht** geschriebenes Windows-
-Programm) ist hier bewusst **nicht** enthalten — ich verteile fremde Binaries nicht mit.
-Es findet sich über die einschlägigen VW-/Tech-Foren (RNS 510 / „code finder"). Bei mir
-hat es wegen des wackligen Transistor-Links nicht zuverlässig funktioniert; der eigene
-Arduino-Brute-Forcer in [sketch/](sketch/) war am Ende der Weg zum Ziel.
+I used an existing Windows program called `RNS510_code_finder` (a .NET GUI tool that
+circulates on VW/tech forums). It is **not** mine and is **not** included here — I don't
+redistribute third-party binaries. In my case it never ran reliably because of the shaky
+transistor link, which is why I ended up writing my own Arduino brute-forcer in
+[sketch/](sketch/).
 
-## Lizenz
+The open-source equivalent is worth a look and does the same job in Python:
 
-Code und Doku stehen unter der [MIT-Lizenz](LICENSE). Bitte vor dem Nachbau den
-[DISCLAIMER](DISCLAIMER.md) lesen — nur fürs **eigene** Gerät im **eigenen** Fahrzeug.
+- **[SlashGordon/rns510-code-finder](https://github.com/SlashGordon/rns510-code-finder)** (MIT) — Python brute-forcer over a serial port.
+- Author's write-up: [slashgordon.link — How I Resurrected My RNS 510](https://www.slashgordon.link/post/rns510_code_finder/).
 
-## Der ehrliche Schlusssatz
+## The honest closing note
 
-Der Transistor-Hack hat funktioniert, war aber für 115200 Baud **grenzwertig** —
-daher viele Timeouts und ein zäher Durchlauf. **Die saubere Lösung** für das nächste
-Mal: ein **USB-auf-RS232-Adapter (5–8 €)** oder ein **MAX3232-Modul (2–3 €)**. Damit
-wäre das Originaltool in **Sekunden** durchgelaufen, ganz ohne Gebastel. Trotzdem: der
-Eigenbau hat alles bewiesen und am Ende den Code geliefert.
+The transistor hack worked, but it was **marginal** at 115200 baud — hence the many
+timeouts and a sluggish run. **The clean solution** for next time: a **USB-to-RS232
+adapter (€5–8)** or a **MAX3232 module (€2–3)**. With either, the original tool would
+have finished in **seconds**, no tinkering. Still: the home build proved everything and
+delivered the code in the end.
+
+## License
+
+Code and docs are under the [MIT License](LICENSE). Please read the
+[DISCLAIMER](DISCLAIMER.md) before rebuilding — for your **own** device in your **own**
+vehicle only.

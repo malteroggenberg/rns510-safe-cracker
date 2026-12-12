@@ -1,9 +1,9 @@
-# Disclaimer / Rechtlicher Hinweis
+# Disclaimer / Legal note
 
-Diese Anleitung dient ausschliesslich der **Code-Wiederherstellung am eigenen
-Autoradio im eigenen Fahrzeug**. Das Auslesen des SAFE-Codes eines Geraets, das dir
-gehoert, ist legitim (die Alternative ist der Weg ueber den Haendler mit Seriennummer).
+This guide is solely for **recovering the code of your own car radio in your own
+vehicle**. Reading the SAFE code of a device you own is legitimate (the alternative is
+going through a dealer with the serial number).
 
-Keine Unterstuetzung fuer fremde, verliehene oder gestohlene Geraete. Nutzung auf
-eigene Gefahr; fuer Schaeden an Geraet, Arduino oder Fahrzeug wird keine Haftung
-uebernommen. Falsch angeschlossene ±12 V koennen den Arduino zerstoeren.
+No support for other people's, borrowed, or stolen devices. Use at your own risk; no
+liability is accepted for damage to the device, the Arduino, or the vehicle. Wrongly
+connected ±12 V can destroy the Arduino.

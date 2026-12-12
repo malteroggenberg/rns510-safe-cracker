@@ -1,8 +1,8 @@
-// Transparente Bruecke USB <-> Radio (Mega 2560, Serial1).
-// Zum MANUELLEN Testen im Serial Monitor (115200, Zeilenende "Neue Zeile"):
+// Transparent bridge USB <-> radio (Mega 2560, Serial1).
+// For MANUAL testing in the Serial Monitor (115200, line ending "Newline"):
 //   version
 //   TpPvVerifyPin(0000)
-// Nicht-blockierend, damit der Dauer-Debug-Log nichts staut.
+// Non-blocking, so the constant debug log never jams the buffer.
 
 #define BAUD 115200
 void setup() {
